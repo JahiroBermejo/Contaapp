@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContaApp</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">💼 ContaApp</span>
+      <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <div class="perfil-toggle">
+      <button class="perfil-btn active" id="btnEmpresa" onclick="setPerfil('empresa')">🏢 Empresa</button>
+      <button class="perfil-btn" id="btnPersonal" onclick="setPerfil('personal')">👤 Personal</button>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="#" class="nav-item active" onclick="showSection('dashboard')">📊 Dashboard</a>
+      <a href="#" class="nav-item" onclick="showSection('ingresos')">💰 Ingresos</a>
+      <a href="#" class="nav-item" onclick="showSection('gastos')">💸 Gastos</a>
+      <a href="#" class="nav-item" onclick="showSection('cuentas')">📋 Cuentas</a>
+      <a href="#" class="nav-item" onclick="showSection('inventario')">📦 Inventario</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <span class="perfil-badge" id="perfilBadge">🏢 Empresa</span>
+    </header>
+
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="section active">
+        <div class="cards-row">
+          <div class="card green">
+            <p>Ingresos del mes</p>
+            <h2 id="dash-ingresos">$0</h2>
+          </div>
+          <div class="card red">
+            <p>Gastos del mes</p>
+            <h2 id="dash-gastos">$0</h2>
+          </div>
+          <div class="card blue">
+            <p>Balance</p>
+            <h2 id="dash-balance">$0</h2>
+          </div>
+          <div class="card orange">
+            <p>Cuentas pendientes</p>
+            <h2 id="dash-cuentas">0</h2>
+          </div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-box">
+            <h3>Ingresos vs Gastos</h3>
+            <canvas id="chartBarras"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Distribución de Gastos</h3>
+            <canvas id="chartTorta"></canvas>
+          </div>
+        </div>
+        <div class="tabla-box">
+          <h3>Últimas transacciones</h3>
+          <table>
+            <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Tipo</th><th>Monto</th></tr></thead>
+            <tbody id="dash-tabla"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INGRESOS -->
+      <section id="sec-ingresos" class="section">
+        <div class="section-header">
+          <h2>Ingresos</h2>
+          <button class="btn-primary" onclick="openModal('ingreso')">+ Nuevo Ingreso</button>
+        </div>
+        <div class="filtros-bar">
+          <input type="month" id="filtro-mes-ingresos" onchange="renderIngresos()" />
+          <select id="filtro-cat-ingresos" onchange="renderIngresos()">
+            <option value="">Todas las categorías</option>
+            <option>Ventas</option><option>Servicios</option><option>Inversiones</option><option>Otros</option>
+          </select>
+        </div>
+        <div class="resumen-bar">
+          <span>Total: <strong id="total-ingresos">$0</strong></span>
+        </div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-ingresos"></tbody>
+        </table>
+      </section>
+
+      <!-- GASTOS -->
+      <section id="sec-gastos" class="section">
+        <div class="section-header">
+          <h2>Gastos</h2>
+          <button class="btn-primary" onclick="openModal('gasto')">+ Nuevo Gasto</button>
+        </div>
+        <div class="filtros-bar">
+          <input type="month" id="filtro-mes-gastos" onchange="renderGastos()" />
+          <select id="filtro-cat-gastos" onchange="renderGastos()">
+            <option value="">Todas las categorías</option>
+            <option>Alquiler</option><option>Sueldos</option><option>Servicios</option><option>Compras</option><option>Impuestos</option><option>Otros</option>
+          </select>
+        </div>
+        <div class="resumen-bar">
+          <span>Total: <strong id="total-gastos">$0</strong></span>
+        </div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-gastos"></tbody>
+        </table>
+      </section>
+
+      <!-- CUENTAS -->
+      <section id="sec-cuentas" class="section">
+        <div class="section-header">
+          <h2>Cuentas por Pagar / Cobrar</h2>
+          <button class="btn-primary" onclick="openModal('cuenta')">+ Nueva Cuenta</button>
+        </div>
+        <div class="tabs-cuentas">
+          <button class="tab-btn active" onclick="filterCuentas('cobrar', this)">Por Cobrar</button>
+          <button class="tab-btn" onclick="filterCuentas('pagar', this)">Por Pagar</button>
+          <button class="tab-btn" onclick="filterCuentas('todas', this)">Todas</button>
+        </div>
+        <table>
+          <thead><tr><th>Vencimiento</th><th>Descripción</th><th>Tipo</th><th>Monto</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-cuentas"></tbody>
+        </table>
+      </section>
+
+      <!-- INVENTARIO -->
+      <section id="sec-inventario" class="section">
+        <div class="section-header">
+          <h2>Inventario</h2>
+          <button class="btn-primary" onclick="openModal('producto')">+ Nuevo Producto</button>
+        </div>
+        <div class="filtros-bar">
+          <input type="text" id="filtro-inv" placeholder="Buscar producto..." oninput="renderInventario()" />
+        </div>
+        <div class="resumen-bar">
+          <span>Productos: <strong id="total-productos">0</strong></span>
+          <span>Valor total: <strong id="valor-inventario">$0</strong></span>
+        </div>
+        <table>
+          <thead><tr><th>Producto</th><th>Categoría</th><th>Stock</th><th>Precio unitario</th><th>Valor total</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-inventario"></tbody>
+        </table>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Nueva entrada</h3>
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
